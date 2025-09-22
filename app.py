@@ -7,7 +7,7 @@ from sentence_transformers import SentenceTransformer, util
 with open("curated_movies.json", "r", encoding="utf-8") as f:
     movies = json.load(f)
 
-# ---- Load embedding model for similarity queries ----
+# ---- Load embedding model ----
 model = SentenceTransformer("all-MiniLM-L6-v2")
 movie_texts = [movie["description"] for movie in movies]
 movie_embeddings = model.encode(movie_texts, convert_to_tensor=True)
@@ -33,7 +33,6 @@ def recommend_by_text(user_text, top_n=1):
 
 # ---- Streamlit frontend ----
 st.title("🎬 AI Movie Recommender")
-
 st.write("Choose how you want a movie recommendation:")
 
 # Button 1: Random movie
@@ -42,9 +41,10 @@ if st.button("Recommend Random Movie"):
     st.success(f"🎥 {movie}")
 
 # Button 2: Recommend by mood
-if st.button("Recommend by Mood"):
-    mood = st.radio("Select your mood:", ("Happy", "Sad", "Angry", "Lazy"))
-    if mood:
+st.subheader("Recommend by Mood")
+moods = ["Happy", "Sad", "Angry", "Lazy"]
+for mood in moods:
+    if st.button(f"{mood}"):
         results = recommend_by_text(f"I feel {mood.lower()}", top_n=1)
         movie = results[0]
         st.success(f"🎥 {movie['movie_name']} - {movie.get('genre', 'Unknown')}")
@@ -52,9 +52,10 @@ if st.button("Recommend by Mood"):
             st.write(movie["description"])
 
 # Button 3: Recommend by occasion
-if st.button("Recommend by Occasion"):
-    occasion = st.radio("Select your occasion:", ("Alone", "With Partner", "With Family", "With Friends"))
-    if occasion:
+st.subheader("Recommend by Occasion")
+occasions = ["Alone", "With Partner", "With Family", "With Friends"]
+for occasion in occasions:
+    if st.button(f"{occasion}"):
         results = recommend_by_text(f"Best movie to watch {occasion.lower()}", top_n=1)
         movie = results[0]
         st.success(f"🎥 {movie['movie_name']} - {movie.get('genre', 'Unknown')}")
